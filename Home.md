@@ -10,7 +10,7 @@ to install and deploy the platform. This wiki explains **what it does, how it is
 built, and why**.
 
 > **Academic project.** Built as a fourth-year engineering project at EHEIM
-> Oujda (2025–2026). Never deployed to production.
+> Oujda (2025–2026).
 
 ---
 
