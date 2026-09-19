@@ -87,6 +87,10 @@ exception applies to that exact value, in those files only.
   that is how long a compromised or broken release usually takes to be noticed.
   The same rule applies to Ruff and to the Composer base image, pinned by
   version and digest. Dependabot enforces it for future updates.
+- **Major updates ignored.** Dependabot groups minor and patch updates per
+  ecosystem and ignores major ones (Spring Boot 4, .NET 10, Vite 8...), which
+  are migrations to plan. jjwt minor updates are ignored too: 0.12 removed the
+  parser API that auth and the gateway use.
 - **Advisories checked.** The Trivy action and the path-filter action each had a
   published advisory; the pinned versions are the fixed ones.
 - **Official package indexes only.** Python images install from PyPI; a
@@ -135,9 +139,16 @@ The advisory checks are meant to become blocking once their backlog is cleared.
 
 ## Status
 
-The workflows were validated statically — `actionlint` reports no error, every
-pin and input was checked, and Gitleaks passes locally — but they had not run on
-GitHub before publication. The first runs may reveal test failures that a
-static read cannot: this is expected on a codebase that had no CI until now.
+All eight workflows pass on `main`. Their first runs surfaced problems a static
+read could not, fixed since:
+
+- tests still written against removed classes (`EmailSenderService` in auth,
+  `JwtService` in project) or an old route prefix (`/api/ai` in YAM);
+- a Symfony `bin/console` excluded by the .NET `[Bb]in/` ignore rule, and a
+  missing default `.env`;
+- a component import whose case only Windows tolerated;
+- unpinned Python dependencies that had moved on (pydantic-ai dropped
+  `GeminiModel`, now `GoogleModel`; pymongo 4.9 broke motor 3.4);
+- test databases and settings the CI had not provided yet.
 
 ← [AI services](AI-Services) · Back to **[Home](Home)**
