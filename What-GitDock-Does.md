@@ -102,9 +102,9 @@ service turns it into experience points, updates levels and unlocks badges.
 Badges are awarded through interchangeable strategies (experience-based or
 manual).
 
-**Smart Close** closes a task straight from a commit message. It has been
-implemented but is not yet merged into this repository; its design is shown in
-[Architecture › Smart Close](Architecture#smart-close-pending-merge).
+**Smart Close** closes a task straight from a commit message: a commit that
+contains `Fixes #24` marks task 24 as done, and the developer earns the task's
+experience points. See [Architecture › Smart Close](Architecture#smart-close).
 
 ### 7. Insight — `gitdock-yam`, `gitdock-ai`, `AI_Alerte`
 

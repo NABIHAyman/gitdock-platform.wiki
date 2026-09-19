@@ -117,7 +117,7 @@ explicit routing key per event. The task service publishes on its own
 | `gitdock.exchange` | `sync.request` / `sync.result` | project / sync | sync / project | On-demand synchronisation |
 | `gitdock.exchange` | `webhook.result` | sync | project | Commits received from a GitHub push |
 | `gitdock.exchange` | `enrich.request` / `enrich.result` | project / sync | sync / project | Commit enrichment; results cached in Redis |
-| `gitdock.exchange` | `project.commit.saved` | project | YAM | Refresh the developer profiles used by RAG |
+| `gitdock.exchange` | `project.commit.saved` | project | YAM, task | Refresh the developer profiles used by RAG; Smart Close |
 | `gitdock.exchange` | `collaborator.added.event` | project | YAM, gamification | Profile refresh; gamification bookkeeping |
 | `gitdock.exchange` | `sentinel.audit.result` | Sentinel | project | Store each audit verdict |
 | `task.exchange` | `task.completed` | task | gamification, YAM | Experience points; profile refresh |
@@ -211,13 +211,16 @@ sequenceDiagram
 
 ![Notification sequence](images/sequence-notifications.png)
 
-### Smart Close (pending merge)
+### Smart Close
 
-Closing a task from a commit message: the commit is saved, the task service
-matches the task reference in the message, marks it done, and the resulting
-`task.completed` event feeds gamification. The feature has been implemented but
-is **not yet merged into this repository**; its integration test is already in
-`gitdock-task/backend/tests/`.
+Closing a task from a commit message. The project service saves the commit
+and publishes `project.commit.saved`. In the task service, the
+`app:smart-close:consume` command (its own container, `task-smart-close`)
+receives it; `SmartCloseService` looks for `Fixes #ID` in the message
+(`/Fixes\s+#(\d+)/i`) and, if task `ID` belongs to the same project, is
+assigned and is not already done or cancelled, closes it through
+`TaskService::markAsDone()`. That publishes `task.completed`, which the
+gamification service turns into experience points.
 
 ![Smart Close sequence](images/sequence-smart-close.png)
 
